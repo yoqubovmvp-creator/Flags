@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xaritadan Davlatni Top - Geografiya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #eef2f0;
+            --glass-bg: rgba(255, 255, 255, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.95);
+            --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            --text-main: #1C2B22;
+            --text-sec: #6b7c73;
+            --primary: #1E8E5A;
+            --primary-soft: rgba(30, 142, 90, 0.1);
+            --accent: #C8912A;
+            --success: #34C759;
+            --danger: #FF3B30;
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0d1512;
+            --glass-bg: rgba(20, 32, 27, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            --text-main: #F2F7F4;
+            --text-sec: #93a69c;
+            --primary: #2FBE7D;
+            --primary-soft: rgba(47, 190, 125, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: radial-gradient(circle at 20% 10%, rgba(30,142,90,0.08), transparent 40%), radial-gradient(circle at 80% 90%, rgba(200,145,42,0.08), transparent 40%);
+            color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; transition: 0.4s ease;
+        }
+
+        .app-container { background: var(--glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid var(--glass-border); border-radius: 32px; padding: 22px; box-shadow: var(--glass-shadow); width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px; }
+        .theme-toggle { width: 46px; height: 26px; background: rgba(142, 142, 147, 0.3); border-radius: 15px; position: relative; cursor: pointer; transition: 0.3s; }
+        .theme-toggle::after { content: '☀️'; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; background: #fff; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.3s; }
+        [data-theme="dark"] .theme-toggle::after { content: '🌙'; transform: translateX(20px); background: #1C1C1E; }
+
+        h1 { font-size: 21px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+        .subtitle { font-size: 13px; color: var(--text-sec); margin-bottom: 15px; font-weight: 500; text-align: center; }
+
+        /* ---------- Settings screen ---------- */
+        .setting-block { width: 100%; margin-bottom: 16px; }
+        .setting-label { font-size: 13px; font-weight: 700; color: var(--text-sec); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .choice-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+        .choice-btn {
+            background: rgba(0,0,0,0.03);
+            border: 1.5px solid transparent;
+            color: var(--text-main);
+            padding: 12px 4px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        [data-theme="dark"] .choice-btn { background: rgba(255,255,255,0.06); }
+        .choice-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(30,142,90,0.35); }
+        .choice-btn:active { transform: scale(0.96); }
+
+        .start-btn {
+            background: var(--primary); color: white; border: none; padding: 15px 0; width: 100%;
+            font-size: 16px; font-weight: 800; border-radius: 14px; cursor: pointer; transition: 0.2s;
+            box-shadow: 0 6px 18px rgba(30, 142, 90, 0.35); margin-top: 6px;
+        }
+        .start-btn:active { transform: scale(0.96); }
+
+        /* ---------- Game screen ---------- */
+        .game-info-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; font-size: 14px; font-weight: 600; padding: 0 5px; }
+        .timer-box { background: rgba(255, 59, 48, 0.1); color: var(--danger); padding: 5px 12px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+        .level-box { background: var(--primary-soft); color: var(--primary); padding: 5px 12px; border-radius: 10px; }
+
+        .scoreboard { display: flex; justify-content: space-around; width: 100%; font-size: 15px; font-weight: 700; margin-bottom: 15px; background: rgba(0,0,0,0.04); padding: 10px; border-radius: 14px; }
+        [data-theme="dark"] .scoreboard { background: rgba(255,255,255,0.04); }
+
+        .flag-container { width: 100%; aspect-ratio: 16/11; background: rgba(0,0,0,0.03); border-radius: 20px; border: 2px solid var(--glass-border); display: flex; justify-content: center; align-items: center; margin-bottom: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+        [data-theme="dark"] .flag-container { background: rgba(255,255,255,0.03); }
+        .flag-img { width: 60%; height: 75%; object-fit: contain; filter: opacity(0.88); }
+        [data-theme="dark"] .flag-img { filter: invert(1) opacity(0.9); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; margin-bottom: 15px; }
+        .option-btn { background: rgba(255,255,255,0.6); border: 1px solid var(--glass-border); color: var(--text-main); padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        [data-theme="dark"] .option-btn { background: rgba(255,255,255,0.08); }
+        .option-btn:active { transform: scale(0.97); }
+        .option-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success); }
+        .option-btn.wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger); }
+
+        .btn { background: var(--primary); color: white; border: none; padding: 14px 0; width: 100%; font-size: 16px; font-weight: 700; border-radius: 14px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px rgba(30, 142, 90, 0.3); }
+        .btn.secondary { background: rgba(0,0,0,0.06); color: var(--text-main); box-shadow: none; margin-top: 10px; }
+        [data-theme="dark"] .btn.secondary { background: rgba(255,255,255,0.08); }
+        .btn:active { transform: scale(0.96); }
+
+        .footer { text-align: center; margin-top: 15px; font-size: 11px; font-weight: 600; color: var(--text-sec); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h2 style="font-size: 16px;">🗺️ Xaritadan Top</h2>
+            <div class="theme-toggle" onclick="toggleTheme()"></div>
+        </div>
+
+        <!-- ================= SETTINGS SCREEN ================= -->
+        <div id="settings-screen">
+            <h1>Geografiya O'yini</h1>
+            <div class="subtitle">Davlat xaritasi (shakli) bo'yicha nomini toping</div>
+
+            <div class="setting-block">
+                <div class="setting-label">📊 Savollar soni</div>
+                <div class="choice-grid" id="count-options">
+                    <button class="choice-btn" data-count="10">10 ta</button>
+                    <button class="choice-btn" data-count="20">20 ta</button>
+                    <button class="choice-btn" data-count="30">30 ta</button>
+                    <button class="choice-btn" data-count="40">40 ta</button>
+                    <button class="choice-btn" data-count="50">50 ta</button>
+                    <button class="choice-btn active" data-count="all">Barchasi (197)</button>
+                </div>
+            </div>
+
+            <div class="setting-block">
+                <div class="setting-label">🔀 Tartib</div>
+                <div class="choice-grid two-col" id="order-options">
+                    <button class="choice-btn active" data-order="random">Tasodifiy</button>
+                    <button class="choice-btn" data-order="sequential">Ketma-ket</button>
+                </div>
+            </div>
+
+            <div class="setting-block">
+                <div class="setting-label">⏱️ Har savolga vaqt (soniya)</div>
+                <div class="choice-grid" id="time-options">
+                    <button class="choice-btn" data-time="5">5s</button>
+                    <button class="choice-btn active" data-time="10">10s</button>
+                    <button class="choice-btn" data-time="15">15s</button>
+                    <button class="choice-btn" data-time="20">20s</button>
+                    <button class="choice-btn" data-time="30">30s</button>
+                    <button class="choice-btn" data-time="0">Cheksiz</button>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="startGame()">🚀 Boshlash</button>
+        </div>
+
+        <!-- ================= GAME SCREEN ================= -->
+        <div id="game-screen" class="hidden">
+            <h1>Bu qaysi davlat?</h1>
+            <div class="subtitle" id="diff-title">Xaritasiga qarab toping</div>
+
+            <div class="game-info-bar">
+                <span class="level-box" id="level-indicator">Bosqich: 1 / 100</span>
+                <span class="timer-box" id="quiz-timer">⏳ 10s</span>
+            </div>
+
+            <div class="scoreboard">
+                <span>To'g'ri: <strong id="score" style="color: var(--success);">0</strong></span>
+                <span>Xato: <strong id="mistakes" style="color: var(--danger);">0</strong></span>
+            </div>
+
+            <div class="flag-container">
+                <img id="flag-image" class="flag-img" src="" alt="Davlat xaritasi">
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <button class="option-btn" onclick=""></button>
+                <button class="option-btn" onclick=""></button>
+                <button class="option-btn" onclick=""></button>
+                <button class="option-btn" onclick=""></button>
+            </div>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-summary" class="hidden" style="text-align:center; padding: 10px 0 20px; font-size: 16px; font-weight: 700; width: 100%;"></div>
+
+        <button class="btn hidden" id="restart-btn" onclick="restartToSettings()">Qaytadan sozlash</button>
+
+        <div class="footer">UI Design by @yakubov_mvp</div>
+    </div>
+
+    <script>
+        const allCountries = [
+            { code: 'af', name: "Afg'oniston" },
+            { code: 'al', name: "Albaniya" },
+            { code: 'dz', name: "Jazoir" },
+            { code: 'ad', name: "Andorra" },
+            { code: 'ao', name: "Angola" },
+            { code: 'ag', name: "Antigua va Barbuda" },
+            { code: 'ar', name: "Argentina" },
+            { code: 'am', name: "Armaniston" },
+            { code: 'au', name: "Avstraliya" },
+            { code: 'at', name: "Avstriya" },
+            { code: 'az', name: "Ozarbayjon" },
+            { code: 'bs', name: "Bagama orollari" },
+            { code: 'bh', name: "Bahrayn" },
+            { code: 'bd', name: "Bangladesh" },
+            { code: 'bb', name: "Barbados" },
+            { code: 'by', name: "Belarus" },
+            { code: 'be', name: "Belgiya" },
+            { code: 'bz', name: "Beliz" },
+            { code: 'bj', name: "Benin" },
+            { code: 'bt', name: "Butan" },
+            { code: 'bo', name: "Boliviya" },
+            { code: 'ba', name: "Bosniya va Gertsegovina" },
+            { code: 'bw', name: "Botsvana" },
+            { code: 'br', name: "Braziliya" },
+            { code: 'bn', name: "Bruney" },
+            { code: 'bg', name: "Bolgariya" },
+            { code: 'bf', name: "Burkina-Faso" },
+            { code: 'bi', name: "Burundi" },
+            { code: 'cv', name: "Kabo-Verde" },
+            { code: 'kh', name: "Kambodja" },
+            { code: 'cm', name: "Kamerun" },
+            { code: 'ca', name: "Kanada" },
+            { code: 'cf', name: "Markaziy Afrika Respublikasi" },
+            { code: 'td', name: "Chad" },
+            { code: 'cl', name: "Chili" },
+            { code: 'cn', name: "Xitoy" },
+            { code: 'co', name: "Kolumbiya" },
+            { code: 'km', name: "Komor orollari" },
+            { code: 'cg', name: "Kongo Respublikasi" },
+            { code: 'cd', name: "Kongo Demokratik Respublikasi" },
+            { code: 'cr', name: "Kosta-Rika" },
+            { code: 'ci', name: "Kot-d'Ivuar" },
+            { code: 'hr', name: "Xorvatiya" },
+            { code: 'cu', name: "Kuba" },
+            { code: 'cy', name: "Kipr" },
+            { code: 'cz', name: "Chexiya" },
+            { code: 'dk', name: "Daniya" },
+            { code: 'dj', name: "Djibuti" },
+            { code: 'dm', name: "Dominika" },
+            { code: 'do', name: "Dominikan Respublikasi" },
+            { code: 'ec', name: "Ekvador" },
+            { code: 'eg', name: "Misr" },
+            { code: 'sv', name: "Salvador" },
+            { code: 'gq', name: "Ekvatorial Gvineya" },
+            { code: 'er', name: "Eritreya" },
+            { code: 'ee', name: "Estoniya" },
+            { code: 'sz', name: "Esvatini" },
+            { code: 'et', name: "Efiopiya" },
+            { code: 'fj', name: "Fidji" },
+            { code: 'fi', name: "Finlandiya" },
+            { code: 'fr', name: "Fransiya" },
+            { code: 'ga', name: "Gabon" },
+            { code: 'gm', name: "Gambiya" },
+            { code: 'ge', name: "Gruziya" },
+            { code: 'de', name: "Germaniya" },
+            { code: 'gh', name: "Gana" },
+            { code: 'gr', name: "Gretsiya" },
+            { code: 'gd', name: "Grenada" },
+            { code: 'gt', name: "Gvatemala" },
+            { code: 'gn', name: "Gvineya" },
+            { code: 'gw', name: "Gvineya-Bisau" },
+            { code: 'gy', name: "Gayana" },
+            { code: 'ht', name: "Gaiti" },
+            { code: 'hn', name: "Gonduras" },
+            { code: 'hu', name: "Vengriya" },
+            { code: 'is', name: "Islandiya" },
+            { code: 'in', name: "Hindiston" },
+            { code: 'id', name: "Indoneziya" },
+            { code: 'ir', name: "Eron" },
+            { code: 'iq', name: "Iroq" },
+            { code: 'ie', name: "Irlandiya" },
+            { code: 'il', name: "Isroil" },
+            { code: 'it', name: "Italiya" },
+            { code: 'jm', name: "Yamayka" },
+            { code: 'jp', name: "Yaponiya" },
+            { code: 'jo', name: "Iordaniya" },
+            { code: 'kz', name: "Qozog'iston" },
+            { code: 'ke', name: "Keniya" },
+            { code: 'ki', name: "Kiribati" },
+            { code: 'xk', name: "Kosovo" },
+            { code: 'kw', name: "Kuvayt" },
+            { code: 'kg', name: "Qirg'iziston" },
+            { code: 'la', name: "Laos" },
+            { code: 'lv', name: "Latviya" },
+            { code: 'lb', name: "Livan" },
+            { code: 'ls', name: "Lesoto" },
+            { code: 'lr', name: "Liberiya" },
+            { code: 'ly', name: "Liviya" },
+            { code: 'li', name: "Lixtenshteyn" },
+            { code: 'lt', name: "Litva" },
+            { code: 'lu', name: "Lyuksemburg" },
+            { code: 'mg', name: "Madagaskar" },
+            { code: 'mw', name: "Malavi" },
+            { code: 'my', name: "Malayziya" },
+            { code: 'mv', name: "Maldiv orollari" },
+            { code: 'ml', name: "Mali" },
+            { code: 'mt', name: "Malta" },
+            { code: 'mh', name: "Marshall orollari" },
+            { code: 'mr', name: "Mavritaniya" },
+            { code: 'mu', name: "Mavrikiy" },
+            { code: 'mx', name: "Meksika" },
+            { code: 'fm', name: "Mikroneziya" },
+            { code: 'md', name: "Moldova" },
+            { code: 'mc', name: "Monako" },
+            { code: 'mn', name: "Mongoliya" },
+            { code: 'me', name: "Chernogoriya" },
+            { code: 'ma', name: "Marokash" },
+            { code: 'mz', name: "Mozambik" },
+            { code: 'mm', name: "Myanma" },
+            { code: 'na', name: "Namibiya" },
+            { code: 'nr', name: "Nauru" },
+            { code: 'np', name: "Nepal" },
+            { code: 'nl', name: "Niderlandiya" },
+            { code: 'nz', name: "Yangi Zelandiya" },
+            { code: 'ni', name: "Nikaragua" },
+            { code: 'ne', name: "Niger" },
+            { code: 'ng', name: "Nigeriya" },
+            { code: 'kp', name: "Shimoliy Koreya" },
+            { code: 'mk', name: "Shimoliy Makedoniya" },
+            { code: 'no', name: "Norvegiya" },
+            { code: 'om', name: "Ummon" },
+            { code: 'pk', name: "Pokiston" },
+            { code: 'pw', name: "Palau" },
+            { code: 'ps', name: "Falastin" },
+            { code: 'pa', name: "Panama" },
+            { code: 'pg', name: "Papua-Yangi Gvineya" },
+            { code: 'py', name: "Paragvay" },
+            { code: 'pe', name: "Peru" },
+            { code: 'ph', name: "Filippin" },
+            { code: 'pl', name: "Polsha" },
+            { code: 'pt', name: "Portugaliya" },
+            { code: 'qa', name: "Qatar" },
+            { code: 'ro', name: "Ruminiya" },
+            { code: 'ru', name: "Rossiya" },
+            { code: 'rw', name: "Ruanda" },
+            { code: 'kn', name: "Sent-Kits va Nevis" },
+            { code: 'lc', name: "Sent-Lyusiya" },
+            { code: 'vc', name: "Sent-Vinsent va Grenadinlar" },
+            { code: 'ws', name: "Samoa" },
+            { code: 'sm', name: "San-Marino" },
+            { code: 'st', name: "San-Tome va Prinsipi" },
+            { code: 'sa', name: "Saudiya Arabistoni" },
+            { code: 'sn', name: "Senegal" },
+            { code: 'rs', name: "Serbiya" },
+            { code: 'sc', name: "Seyshel orollari" },
+            { code: 'sl', name: "Syerra-Leone" },
+            { code: 'sg', name: "Singapur" },
+            { code: 'sk', name: "Slovakiya" },
+            { code: 'si', name: "Sloveniya" },
+            { code: 'sb', name: "Solomon orollari" },
+            { code: 'so', name: "Somali" },
+            { code: 'za', name: "Janubiy Afrika" },
+            { code: 'kr', name: "Janubiy Koreya" },
+            { code: 'ss', name: "Janubiy Sudan" },
+            { code: 'es', name: "Ispaniya" },
+            { code: 'lk', name: "Shri-Lanka" },
+            { code: 'sd', name: "Sudan" },
+            { code: 'sr', name: "Surinam" },
+            { code: 'se', name: "Shvetsiya" },
+            { code: 'ch', name: "Shveytsariya" },
+            { code: 'sy', name: "Suriya" },
+            { code: 'tw', name: "Tayvan" },
+            { code: 'tj', name: "Tojikiston" },
+            { code: 'tz', name: "Tanzaniya" },
+            { code: 'th', name: "Tailand" },
+            { code: 'tl', name: "Sharqiy Timor" },
+            { code: 'tg', name: "Togo" },
+            { code: 'to', name: "Tonga" },
+            { code: 'tt', name: "Trinidad va Tobago" },
+            { code: 'tn', name: "Tunis" },
+            { code: 'tr', name: "Turkiya" },
+            { code: 'tm', name: "Turkmaniston" },
+            { code: 'tv', name: "Tuvalu" },
+            { code: 'ug', name: "Uganda" },
+            { code: 'ua', name: "Ukraina" },
+            { code: 'ae', name: "Birlashgan Arab Amirliklari" },
+            { code: 'gb', name: "Buyuk Britaniya" },
+            { code: 'us', name: "AQSh" },
+            { code: 'uy', name: "Urugvay" },
+            { code: 'uz', name: "O'zbekiston" },
+            { code: 'vu', name: "Vanuatu" },
+            { code: 'va', name: "Vatikan" },
+            { code: 've', name: "Venesuela" },
+            { code: 'vn', name: "Vyetnam" },
+            { code: 'ye', name: "Yaman" },
+            { code: 'zm', name: "Zambiya" },
+            { code: 'zw', name: "Zimbabve" }
+        ];
+
+        // Settings state
+        let selectedCount = 'all';
+        let selectedOrder = 'random';
+        let selectedTime = 10;
+
+        // Game state
+        let currentIndex = 0;
+        let score = 0;
+        let mistakes = 0;
+        let timer = null;
+        let timeLeft = 10;
+        let currentCorrectCountry = null;
+        let shuffledList = [];
+
+        function toggleTheme() {
+            const body = document.body;
+            body.hasAttribute('data-theme') ? body.removeAttribute('data-theme') : body.setAttribute('data-theme', 'dark');
+        }
+
+        // ---- Settings screen interactions ----
+        document.querySelectorAll('#count-options .choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#count-options .choice-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCount = btn.dataset.count;
+            });
+        });
+        document.querySelectorAll('#order-options .choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#order-options .choice-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedOrder = btn.dataset.order;
+            });
+        });
+        document.querySelectorAll('#time-options .choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#time-options .choice-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedTime = parseInt(btn.dataset.time, 10);
+            });
+        });
+
+        function mapImageUrl(country) {
+            return `https://raw.githubusercontent.com/djaiss/mapsicon/master/all/${country.code.toUpperCase()}/512.png`;
+        }
+
+        function startGame() {
+            // Build list according to order setting
+            let base = [...allCountries];
+            if (selectedOrder === 'random') {
+                base = base.sort(() => Math.random() - 0.5);
+            } else {
+                base = base.sort((a, b) => a.name.localeCompare(b.name, 'uz'));
+            }
+
+            // Apply count limit
+            if (selectedCount !== 'all') {
+                base = base.slice(0, parseInt(selectedCount, 10));
+            }
+
+            shuffledList = base;
+            currentIndex = 0;
+            score = 0;
+            mistakes = 0;
+            timeLeft = selectedTime;
+
+            document.getElementById('settings-screen').classList.add('hidden');
+            document.getElementById('result-summary').classList.add('hidden');
+            document.getElementById('restart-btn').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('options-container').style.display = 'grid';
+            document.getElementById('flag-image').style.display = 'block';
+
+            updateScoreboard();
+            loadQuestion();
+        }
+
+        function restartToSettings() {
+            clearInterval(timer);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-summary').classList.add('hidden');
+            document.getElementById('restart-btn').classList.add('hidden');
+            document.getElementById('settings-screen').classList.remove('hidden');
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= shuffledList.length || shuffledList.length === 0) {
+                endGame();
+                return;
+            }
+
+            currentCorrectCountry = shuffledList[currentIndex];
+
+            const img = document.getElementById('flag-image');
+            delete img.dataset.fallback;
+            img.onerror = function () {
+                if (!img.dataset.fallback) {
+                    // Map shape unavailable for this country — fall back to its flag instead of skipping it
+                    img.dataset.fallback = '1';
+                    img.src = `https://flagcdn.com/w640/${currentCorrectCountry.code}.png`;
+                } else {
+                    // Even the flag failed to load — only then drop this entry
+                    shuffledList.splice(currentIndex, 1);
+                    loadQuestion();
+                }
+            };
+            img.src = mapImageUrl(currentCorrectCountry);
+
+            document.getElementById('level-indicator').innerText = `Bosqich: ${currentIndex + 1} / ${shuffledList.length}`;
+            document.getElementById('diff-title').innerText = `Xaritasiga qarab toping`;
+
+            let wrongOptions = allCountries.filter(c => c.code !== currentCorrectCountry.code)
+                                           .sort(() => Math.random() - 0.5)
+                                           .slice(0, 3);
+
+            let options = [...wrongOptions, currentCorrectCountry].sort(() => Math.random() - 0.5);
+
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, idx) => {
+                btn.innerText = options[idx].name;
+                btn.onclick = () => checkAnswer(options[idx].code, btn);
+                btn.classList.remove('correct', 'wrong');
+                btn.disabled = false;
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            const timerBox = document.getElementById('quiz-timer');
+
+            if (selectedTime === 0) {
+                timerBox.innerText = '⏳ ∞';
+                return;
+            }
+
+            timeLeft = selectedTime;
+            updateTimerUI();
+
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById('quiz-timer').innerText = `⏳ ${timeLeft}s`;
+        }
+
+        function checkAnswer(selectedCode, btnElement) {
+            clearInterval(timer);
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(b => b.disabled = true);
+
+            if (selectedCode === currentCorrectCountry.code) {
+                btnElement.classList.add('correct');
+                score++;
+            } else {
+                btnElement.classList.add('wrong');
+                mistakes++;
+                optionBtns.forEach(b => {
+                    if (b.innerText === currentCorrectCountry.name) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            updateScoreboard();
+
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function handleTimeout() {
+            mistakes++;
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(b => {
+                b.disabled = true;
+                if (b.innerText === currentCorrectCountry.name) {
+                    b.classList.add('correct');
+                }
+            });
+            updateScoreboard();
+
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('mistakes').innerText = mistakes;
+        }
+
+        function endGame() {
+            clearInterval(timer);
+            let totalAnswered = score + mistakes;
+            let percentage = totalAnswered > 0 ? Math.round((score / totalAnswered) * 100) : 0;
+
+            document.getElementById('game-screen').classList.add('hidden');
+
+            let resultDiv = document.getElementById('result-summary');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = `
+                O'yin yakunlandi! 🏆<br><br>
+                To'g'ri javoblar: ${score} / ${totalAnswered}<br>
+                Muvaffaqiyat foizi: <span style="color: var(--primary); font-size: 24px;">${percentage}%</span>
+            `;
+            document.getElementById('restart-btn').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
